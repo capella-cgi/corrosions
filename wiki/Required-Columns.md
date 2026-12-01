@@ -1,5 +1,11 @@
 # Required Columns
 
+Testbox KMZ inputs use a separate contract: each placemark needs a nonempty
+`IDTag` and exactly one valid Point coordinate. Every other attribute, including
+`IDCluster`, is optional. See [Testbox KMZ](Testbox-KMZ.md#fields-and-values) for
+source names, output columns and validation rules.
+Repeated Testbox ID tags remain valid and appear in `testbox-duplicate.csv` alongside the main export.
+
 The columns each input file needs, per data type: **CIPS**, **PCM** and
 **ACVG/DCVG**. A missing column has different effects depending on where it
 is used:

@@ -36,6 +36,9 @@ uv run python -m corrosions  # run against the current source tree
 | [Required Columns](Required-Columns.md) | Columns each CIPS, PCM and ACVG/DCVG file (and the two index workbooks) must have, what happens when one is missing, and accepted value formats. |
 | [Normalizing Data](Normalizing-Data.md) | How to normalize one CIPS, PCM or ACVG/DCVG file (`clean().check().save().normalize()`), with example input, Excel, JSON and `report` output. |
 | [API Reference](API-Reference.md) | Every public class, method, and helper in the `corrosions` package, grouped by module. |
+| [Testbox KMZ](Testbox-KMZ.md) | Inspect Testbox point attributes and export one KMZ file or a directory to CSV, Excel or JSON. |
+
+Testbox exports also include `testbox-duplicate.csv` with all rows sharing a repeated ID tag.
 
 ## Package layout at a glance
 
@@ -49,6 +52,7 @@ src/corrosions/
 │   ├── base_data.py    # BaseData: fluent clean().check().save().normalize() pipeline, report, normalize paths
 │   ├── pcm.py          # PCM(BaseData): single PCM survey file
 │   ├── cips.py         # CIPS(BaseData): single CIPS survey file
+│   ├── testbox.py      # Testbox: independent KMZ inspection and tabular export
 │   └── acvg_dcvg.py    # AcvgDcvg: anomalies per segment; AcvgDcvgFile(BaseData): clean/normalize
 └── utils/
     ├── dataframe_utils.py  # get_sheets / get_sheet_columns helpers
