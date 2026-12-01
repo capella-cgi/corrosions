@@ -13,6 +13,7 @@ the columns each input file needs, see [Required Columns](Required-Columns.md).
 - [`corrosions.data.pcm`](#corrosionsdatapcm) — `PCM`
 - [`corrosions.data.cips`](#corrosionsdatacips) — `CIPS`
 - [`corrosions.data.testbox`](#corrosionsdatatestbox) — `Testbox`: KMZ inspection and export
+- [`corrosions.data.testpoint`](#corrosionsdatatestpoint) — `TestPoint`: merge test point sheets, link nearest testbox
 - [`corrosions.utils.dataframe_utils`](#corrosionsutilsdataframe_utils) — Excel sheet helpers
 - [`corrosions.utils.path_utils`](#corrosionsutilspath_utils) — path helpers
 - [`corrosions.utils.geo_utils`](#corrosionsutilsgeo_utils) — distance between coordinates
@@ -41,6 +42,27 @@ raise `ValueError` for those issues and unknown selected fields. See
 Every `export()` call also writes `testbox-duplicate.csv` beside the main table,
 including all occurrences of repeated `id_tag` values with the selected columns.
 It has headers only when no IDs repeat. The return value remains the main table's path.
+
+## `corrosions.data.testpoint`
+
+`TestPoint(data_dir: str | Path = "data/SOIL DAN TP")` takes every `.xlsx` in
+the directory (not `~$*` or `merged_*`); raises `FileNotFoundError` for a
+missing or empty directory. Steps return `Self`.
+
+| Method | Result |
+| --- | --- |
+| `load()` | Reads every sheet (header row 0), aligns names; sets `header_report`, `sheet_report`. |
+| `merge()` | One table in `df`: drops empty rows, coerces types, repairs coordinates, drops rows without a coordinate; sets `column_report`, `no_coordinate_rows`, `summary` (counts). |
+| `match_testbox(testbox_csv)` | Adds `Testbox name`, `Testbox distance (m)`, `Kode Test Point = Testbox`; sets `testbox`, `testbox_excluded`. |
+| `coordinate_report() -> pd.DataFrame` | Kept rows whose coordinates were repaired. |
+| `save(output_dir=None) -> dict[str, Path]` | Writes `merged_testpoint.xlsx`, `testpoint-assessment.xlsx`, `testbox-cleaned.csv`. |
+
+Module helpers: `canonical_column(name)`, `parse_number(value)`,
+`is_missing(value)`, `normalize_code(value)`, `same_code(code, id_tag, known)`,
+`fix_coordinate(lat, lon) -> (lat, lon, note)`,
+`load_testbox(path) -> (reference, excluded)`,
+`nearest_testbox(latitude, longitude, testbox, codes=None)`. See
+[Test Points](Test-Points.md).
 
 ## `corrosions`
 

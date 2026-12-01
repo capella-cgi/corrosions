@@ -172,6 +172,19 @@ geometry, invalid coordinates, malformed archives, empty inputs and unknown
 selected fields stop the export before any output is written. See
 [Testbox KMZ](wiki/Testbox-KMZ.md) for mappings, validation and the Python API.
 
+## Test point merge
+
+Merge every sheet of the soil / test point workbooks into one sheet and link
+each point to its nearest testbox (run the Testbox export first):
+
+```bash
+uv run main.py testpoint                 # data/SOIL DAN TP + output/testbox.csv
+```
+
+Writes `output/merged_testpoint.xlsx`, `output/testpoint-assessment.xlsx`
+(summary of dropped rows, header and value-type assessment) and `output/testbox-cleaned.csv`. See
+[Test Points](wiki/Test-Points.md).
+
 ## Outputs
 
 Everything goes to `output/` (or `-o`):
