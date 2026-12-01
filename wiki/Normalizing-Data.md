@@ -1,5 +1,10 @@
 # Normalizing Data
 
+For Testbox points, use the independent [KMZ export](Testbox-KMZ.md) command.
+It preserves all records, text attributes and duplicate points, and exports
+numeric coordinates directly from KML Point geometry.
+Each export also writes `testbox-duplicate.csv`, retaining every occurrence of repeated ID tags.
+
 How to normalize each data type (CIPS, PCM, ACVG/DCVG) and what the output
 looks like. `main.py` does all of this for the whole index; this page shows
 the same steps for one file, for notebooks or one-off checks. The full API is

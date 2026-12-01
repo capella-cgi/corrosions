@@ -139,6 +139,39 @@ With `--type all`, a missing ACVG/DCVG index or workbook is skipped with a
 message so the CIPS/PCM run still finishes; `--type acvg` stops with the
 error instead, and never rewrites `file_index.json`.
 
+## Testbox KMZ export
+
+The independent `testbox` command reads one KMZ file or recursively combines a
+directory of KMZ files. It needs no survey index or GIS dependency.
+
+```powershell
+uv run main.py testbox Testbox --inspect
+uv run main.py testbox Testbox
+uv run main.py testbox "Testbox/Testbox Bekasi.kmz" --format excel
+uv run main.py testbox Testbox --format json
+uv run main.py testbox Testbox --fields id_subwil jenis_anoda
+```
+
+Exports go to `output/testbox.csv` by default; `--format excel|json` writes
+`testbox.xlsx` or `testbox.json`. Use `-o` / `--output-dir` to change the output
+directory. `--inspect` prints file counts, geometry types, every attribute's
+nonempty count, required-value issues and duplicate summaries without exporting.
+Every export also writes `testbox-duplicate.csv` with all occurrences of repeated
+`id_tag` values, using the selected columns and source order. When IDs are unique,
+this CSV contains headers only.
+
+Default columns are `id_tag`, `latitude`, `longitude`, `id_subwil`,
+`location_description`, `tahun_pasang`, `jenis_anoda`, `jenis_protection`,
+`id_wilayah`, `id_cluster`, and `source_file`. `--fields` selects optional
+columns; the ID, coordinates and source always remain. Exact additional source
+attribute names are also accepted. Attributes stay text, coordinates are numeric,
+and missing values become blank CSV/Excel cells or JSON `null`.
+
+Duplicates remain in source order and produce warnings. Invalid IDs, unsupported
+geometry, invalid coordinates, malformed archives, empty inputs and unknown
+selected fields stop the export before any output is written. See
+[Testbox KMZ](wiki/Testbox-KMZ.md) for mappings, validation and the Python API.
+
 ## Outputs
 
 Everything goes to `output/` (or `-o`):

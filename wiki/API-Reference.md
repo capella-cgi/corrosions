@@ -12,6 +12,7 @@ the columns each input file needs, see [Required Columns](Required-Columns.md).
 - [`corrosions.data.base_data`](#corrosionsdatabase_data) — `BaseData`
 - [`corrosions.data.pcm`](#corrosionsdatapcm) — `PCM`
 - [`corrosions.data.cips`](#corrosionsdatacips) — `CIPS`
+- [`corrosions.data.testbox`](#corrosionsdatatestbox) — `Testbox`: KMZ inspection and export
 - [`corrosions.utils.dataframe_utils`](#corrosionsutilsdataframe_utils) — Excel sheet helpers
 - [`corrosions.utils.path_utils`](#corrosionsutilspath_utils) — path helpers
 - [`corrosions.utils.geo_utils`](#corrosionsutilsgeo_utils) — distance between coordinates
@@ -19,6 +20,27 @@ the columns each input file needs, see [Required Columns](Required-Columns.md).
 - [`corrosions.data.acvg_dcvg`](#corrosionsdataacvg_dcvg) — `AcvgDcvg`: ACVG/DCVG anomalies per segment; `AcvgDcvgFile`: clean / normalize one segment file
 
 ---
+
+## `corrosions.data.testbox`
+
+`Testbox(path: str | Path)` reads a KMZ file or a recursive directory of KMZ
+files directly from archives. It retains placemark order and duplicates;
+directory files are sorted by relative path, ignoring case.
+
+| Method | Result |
+| --- | --- |
+| `inspect() -> dict` | File and record counts, geometry types, nonempty counts for every discovered attribute, required-value issues, duplicated IDs with occurrence counts, shared coordinate pair count and extra coordinate records. |
+| `to_dataframe(fields: list[str] \| None = None) -> pd.DataFrame` | Validated table; `None` selects default columns, `[]` selects required columns and source only. Duplicate warnings preserve all records. |
+| `export(output_dir: str \| None = None, format: str = "csv", fields: list[str] \| None = None) -> Path` | Validates before creating the output directory and writes `testbox.csv`, `testbox.xlsx`, or `testbox.json` through `resolve_output_dir`. |
+
+The constructor raises `ValueError` for unreadable archives, malformed KML and
+empty inputs. Inspection returns record-level issues; extraction and export
+raise `ValueError` for those issues and unknown selected fields. See
+[Testbox KMZ](Testbox-KMZ.md) for examples and field mappings.
+
+Every `export()` call also writes `testbox-duplicate.csv` beside the main table,
+including all occurrences of repeated `id_tag` values with the selected columns.
+It has headers only when no IDs repeat. The return value remains the main table's path.
 
 ## `corrosions`
 
