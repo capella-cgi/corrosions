@@ -25,15 +25,35 @@ Example:
 
 import os
 import argparse
+import json
+import sys
 
 import pandas as pd
 
 from corrosions.data.acvg_dcvg import AcvgDcvg
 from corrosions.data.file_index import FileIndex
+from corrosions.data.testbox import Testbox
 from corrosions.utils.path_utils import resolve_output_dir
 
 
 def arguments() -> argparse.Namespace:
+    if sys.argv[1:2] == ["testbox"]:
+        parser = argparse.ArgumentParser(
+            prog="main.py testbox", description="Inspect or export Testbox KMZ points."
+        )
+        parser.add_argument("path", help="KMZ file or directory (searched recursively)")
+        parser.add_argument(
+            "--inspect", action="store_true", help="Print assessment without exporting"
+        )
+        parser.add_argument("--format", choices=["csv", "excel", "json"], default="csv")
+        parser.add_argument(
+            "--fields",
+            nargs="*",
+            default=None,
+            help="Optional output aliases or exact source attribute names",
+        )
+        parser.add_argument("-o", "--output-dir", default=None)
+        return parser.parse_args(sys.argv[2:])
     parser = argparse.ArgumentParser(
         prog="Corrosion file checker",
         description="Check CIPS, PCM and ACVG/DCVG files listed in the file indexes.",
@@ -117,6 +137,26 @@ def save_report(report: pd.DataFrame, filepath: str) -> None:
 
 def main() -> None:
     args = arguments()
+    if sys.argv[1:2] == ["testbox"]:
+        try:
+            testbox = Testbox(args.path)
+            if args.inspect:
+                report = testbox.inspect()
+                print(json.dumps(report, ensure_ascii=False, indent=2))
+                if report["required_value_issues"]:
+                    raise ValueError(
+                        "Invalid records found; see required_value_issues above"
+                    )
+            else:
+                path = testbox.export(args.output_dir, args.format, args.fields)
+                print(f"{testbox.inspect()['record_count']} Testbox records -> {path}")
+                print(
+                    f"Rows with duplicated id_tag -> {path.with_name('testbox-duplicate.csv')}"
+                )
+        except ValueError as exc:
+            print(f"Testbox: {exc}", file=sys.stderr)
+            raise SystemExit(1) from exc
+        return
     output_dir = resolve_output_dir(args.output_dir)
     data_dir = os.path.join(output_dir, "raw_data")
 
